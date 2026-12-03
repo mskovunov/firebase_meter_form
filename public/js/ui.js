@@ -62,6 +62,9 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.0312.2144", notes: [
+                "Главная больше не перескакивает пропущенные пакеты. Последние выключение и включение света пересчитываются по смене сети и резерва."
+            ]},
             { version: "2.2711.1245", notes: [
                 "Время выключения света больше не сдвигается по последним 30 проверкам. Остаётся момент, когда плата зафиксировала отключение."
             ]},
@@ -73,9 +76,6 @@ export const translations = {
             ]},
             { version: "2.2211.1717", notes: [
                 "Главная больше не читает всю историю при каждом открытии. Последнее включение и процент LiFePO4 хранятся в коротких документах, дальше дочитываются только новые пакеты."
-            ]},
-            { version: "2.2011.1703", notes: [
-                "Добавлен раздел «Про систему»: описание проекта и пять последних опубликованных версий."
             ]}
         ]
     },
@@ -140,6 +140,9 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.0312.2144", notes: [
+                "Головна більше не перестрибує пропущені пакети. Останні вимкнення і увімкнення світла перераховуються за зміною мережі і резерву."
+            ]},
             { version: "2.2711.1245", notes: [
                 "Час вимкнення світла більше не зсувається за останніми 30 перевірками. Лишається момент, коли плата зафіксувала вимкнення."
             ]},
@@ -151,9 +154,6 @@ export const translations = {
             ]},
             { version: "2.2211.1717", notes: [
                 "Головна більше не читає всю історію при кожному відкритті. Останнє увімкнення і відсоток LiFePO4 зберігаються в коротких документах, далі дочитуються лише нові пакети."
-            ]},
-            { version: "2.2011.1703", notes: [
-                "Додано розділ «Про систему»: опис проєкту і п'ять останніх опублікованих версій."
             ]}
         ]
     },
@@ -218,6 +218,9 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.0312.2144", notes: [
+                "Home no longer skips missed meter packets. The last light off and on are recomputed from the change between grid and backup."
+            ]},
             { version: "2.2711.1245", notes: [
                 "The light-off time no longer slides forward with the last 30 checks. It stays at the moment the board recorded the outage."
             ]},
@@ -229,9 +232,6 @@ export const translations = {
             ]},
             { version: "2.2211.1717", notes: [
                 "Home no longer reads the whole history on every open. The last power change and the LiFePO4 percent are stored in short documents, and later visits read only the new packets."
-            ]},
-            { version: "2.2011.1703", notes: [
-                "Added the About page: a project description and the five latest published versions."
             ]}
         ]
     }

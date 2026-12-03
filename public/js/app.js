@@ -1,7 +1,7 @@
 // js/app.js
 import { db } from './config.js';
-import * as UI from './ui.js?v=2.2711.1245';
-import * as Charts from './charts.js?v=2.2711.1245';
+import * as UI from './ui.js?v=2.0312.2144';
+import * as Charts from './charts.js?v=2.0312.2144';
 import { collection, query, orderBy, limit, onSnapshot, where, getDocs, doc, getDoc, setDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // State
@@ -440,7 +440,7 @@ function startSupplyEdgesListener() {
         if (snapshot.metadata.fromCache) return;
         supplyEdgeReadings = snapshot.docs.map(item => item.data());
         applyLatestSupply(supplyEdgeReadings);
-        if (supplyStateReady) enqueueSupplyTail(supplyEdgeReadings);
+        if (supplyStateReady) followSupply(supplyEdgeReadings);
         else ensureSupplyState();
     }, (err) => console.error("Supply edges listener error:", err));
 }
@@ -453,7 +453,7 @@ let supplyModeName = null;
 let supplySaveTimer = 0;
 let gapCheckedUnix = 0;
 let supplyTailQueue = Promise.resolve();
-const LIGHT_EDGE_RULE = 2;
+const LIGHT_EDGE_RULE = 3;
 
 function restoreSupplyState(data) {
     supplyCursorUnix = Number(data.cursorUnix) || 0;
@@ -553,6 +553,15 @@ function enqueueSupplyTail(readings) {
     const job = supplyTailQueue.then(() => applySupplyTail(readings));
     supplyTailQueue = job.catch(err => console.error("Supply tail error:", err));
     return job;
+}
+
+function followSupply(readings) {
+    const nextUnix = (readings || [])
+        .map(reading => Number(reading?.timestamp_unix))
+        .filter(unix => Number.isFinite(unix) && unix > supplyCursorUnix)
+        .sort((a, b) => a - b)[0];
+    if (supplyCursorUnix && nextUnix && nextUnix - supplyCursorUnix > 180) return catchUpSupply(supplyCursorUnix);
+    return enqueueSupplyTail(readings);
 }
 
 async function applyLightSample(previousMode, previousUnix, reading) {
