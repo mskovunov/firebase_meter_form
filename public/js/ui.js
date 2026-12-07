@@ -33,9 +33,10 @@ export const translations = {
         socSpan: "Где именно остаток, неизвестно: от {low}% до {high}% ёмкости {cap} кВт·ч. 100% ставится, когда мощность пропадает, а напряжение линии остаётся. Пока такого момента нет. Сдвиг уровня {shift} кВт·ч — это {pct}% ёмкости.",
         socFull: "100% взято в {when}: розетка перестала отдавать мощность, напряжение линии осталось.",
         socAfter: "После этого в АКБ вошло около {batIn} кВт·ч, резерв забрал около {batOut} кВт·ч. Сейчас около {kwh} кВт·ч из {cap}.",
+        socSession: "Этот резерв с {when}: на старте было {start} кВт·ч, счётчик снял {used} кВт·ч.",
         socKnown: "Остаток сошёлся около {kwh} кВт·ч из {cap}: расчёт от пустой и от полной батареи пришёл в одну точку.",
         socWeek: "За 7 дней резерв забрал из АКБ около {week} кВт·ч — это {cycles} ёмкости. Зарядки за эти дни есть в расчёте только с момента, когда розетка появилась на сайте.",
-        socFoot: "КПД зарядок принят 85%, инвертора 88%. Паузы без показаний не учитываются. Это не замер на клеммах АКБ.", 
+        socFoot: "КПД зарядок принят 85%. Расход резерва — ватт-часы счётчика от уровня на момент перехода на резерв. Паузы дольше 15 минут не учитываются. Это не замер на клеммах АКБ.", 
         gTitle: "График заряда/разряда АКБ", gLifepoTitle: "Зарядка LiFePO4, кВт·ч по дням", gStatsTitle: "Наличие света (часы по дням)", statOn: "Свет есть", statReserve: "Резерв", statOff: "Света нет", statUnknown: "Нет данных", hShort: "ч", mShort: "мин",
         linkOnline: "Связь с платой есть", linkStale: "Нет связи с платой", linkOffline: "В браузере нет интернета", linkWait: "Жду первые показания", 
         dataInfo: "Данные за последние 7 дней",
@@ -62,6 +63,9 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.0712.2255", notes: [
+                "Запас LiFePO4 на резерве считается от уровня в момент перехода. Из него вычитаются ватт-часы счётчика за этот резерв, включая паузы до 15 минут."
+            ]},
             { version: "2.0312.2144", notes: [
                 "Главная больше не перескакивает пропущенные пакеты. Последние выключение и включение света пересчитываются по смене сети и резерва."
             ]},
@@ -73,9 +77,6 @@ export const translations = {
             ]},
             { version: "2.2311.1524", notes: [
                 "При резерве, если розетка щитка видит сеть, под статусом зелёная плашка «Городская сеть есть. Дом ещё от АКБ»."
-            ]},
-            { version: "2.2211.1717", notes: [
-                "Главная больше не читает всю историю при каждом открытии. Последнее включение и процент LiFePO4 хранятся в коротких документах, дальше дочитываются только новые пакеты."
             ]}
         ]
     },
@@ -111,9 +112,10 @@ export const translations = {
         socSpan: "Де саме залишок, невідомо: від {low}% до {high}% ємності {cap} кВт·год. 100% ставиться, коли потужність зникає, а напруга лінії лишається. Поки такого моменту немає. Зсув рівня {shift} кВт·год — це {pct}% ємності.",
         socFull: "100% взято о {when}: розетка перестала віддавати потужність, напруга лінії лишилась.",
         socAfter: "Після цього в АКБ увійшло близько {batIn} кВт·год, резерв забрав близько {batOut} кВт·год. Зараз близько {kwh} кВт·год із {cap}.",
+        socSession: "Цей резерв з {when}: на старті було {start} кВт·год, лічильник зняв {used} кВт·год.",
         socKnown: "Залишок зійшовся близько {kwh} кВт·год із {cap}: розрахунок від порожньої і від повної батареї прийшов в одну точку.",
         socWeek: "За 7 днів резерв забрав з АКБ близько {week} кВт·год — це {cycles} ємності. Зарядки за ці дні є в розрахунку лише з моменту, коли розетка з'явилась на сайті.",
-        socFoot: "ККД зарядок прийнято 85%, інвертора 88%. Паузи без показів не враховуються. Це не вимір на клемах АКБ.", 
+        socFoot: "ККД зарядок прийнято 85%. Витрата резерву — ват-години лічильника від рівня на момент переходу на резерв. Паузи довше 15 хвилин не враховуються. Це не вимір на клемах АКБ.", 
         gTitle: "Графік заряду/розряду АКБ", gLifepoTitle: "Зарядка LiFePO4, кВт·год по днях", gStatsTitle: "Наявність світла (години по днях)", statOn: "Світло є", statReserve: "Резерв", statOff: "Світла немає", statUnknown: "Немає даних", hShort: "год", mShort: "хв",
         linkOnline: "Зв'язок з платою є", linkStale: "Немає зв'язку з платою", linkOffline: "У браузері немає інтернету", linkWait: "Чекаю перші покази", 
         dataInfo: "Дані за останні 7 днів",
@@ -140,6 +142,9 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.0712.2255", notes: [
+                "Запас LiFePO4 на резерві рахується від рівня в момент переходу. З нього віднімаються ват-години лічильника за цей резерв, включно з паузами до 15 хвилин."
+            ]},
             { version: "2.0312.2144", notes: [
                 "Головна більше не перестрибує пропущені пакети. Останні вимкнення і увімкнення світла перераховуються за зміною мережі і резерву."
             ]},
@@ -151,9 +156,6 @@ export const translations = {
             ]},
             { version: "2.2311.1524", notes: [
                 "При резерві, якщо розетка щитка бачить мережу, під статусом зелена плашка «Міська мережа є. Дім ще від АКБ»."
-            ]},
-            { version: "2.2211.1717", notes: [
-                "Головна більше не читає всю історію при кожному відкритті. Останнє увімкнення і відсоток LiFePO4 зберігаються в коротких документах, далі дочитуються лише нові пакети."
             ]}
         ]
     },
@@ -189,9 +191,10 @@ export const translations = {
         socSpan: "The reserve itself is unknown: somewhere from {low}% to {high}% of the {cap} kWh capacity. 100% is set when the power drops and the line voltage stays. That moment has not happened yet. The level moved {shift} kWh, {pct}% of capacity.",
         socFull: "100% was taken at {when}: the plug stopped delivering power and the line voltage remained.",
         socAfter: "After that about {batIn} kWh went into the battery and the backup drew about {batOut} kWh. About {kwh} kWh of {cap} remains.",
+        socSession: "This backup started at {when} from {start} kWh, and the meter has used {used} kWh.",
         socKnown: "The reserve converged near {kwh} kWh of {cap}: counting from empty and from full met at one point.",
         socWeek: "Over 7 days the backup drew about {week} kWh from the battery — {cycles} of its capacity. Charging in that period is included only from the moment the plug appeared on the site.",
-        socFoot: "Charger efficiency is taken as 85%, inverter efficiency as 88%. Gaps without readings are skipped. This is not a measurement at the battery terminals.", 
+        socFoot: "Charger efficiency is taken as 85%. Backup use is the meter watt-hours since the level at the switch to backup. Gaps longer than 15 minutes are skipped. This is not a measurement at the battery terminals.", 
         gTitle: "Battery Charge/Discharge Chart", gLifepoTitle: "LiFePO4 charging, kWh per day", gStatsTitle: "Power Availability (Hours/Day)", statOn: "Grid power", statReserve: "Backup", statOff: "No power", statUnknown: "No data", hShort: "h", mShort: "m",
         linkOnline: "Board is online", linkStale: "No link to the board", linkOffline: "This browser is offline", linkWait: "Waiting for the first reading", 
         dataInfo: "Data for the last 7 days",
@@ -218,6 +221,9 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.0712.2255", notes: [
+                "The LiFePO4 reserve on backup starts from the level at the switch. Meter watt-hours for that stretch are subtracted, including gaps up to 15 minutes."
+            ]},
             { version: "2.0312.2144", notes: [
                 "Home no longer skips missed meter packets. The last light off and on are recomputed from the change between grid and backup."
             ]},
@@ -229,9 +235,6 @@ export const translations = {
             ]},
             { version: "2.2311.1524", notes: [
                 "While the house is on backup, a green badge says the city grid is up when the panel plug still sees line voltage."
-            ]},
-            { version: "2.2211.1717", notes: [
-                "Home no longer reads the whole history on every open. The last power change and the LiFePO4 percent are stored in short documents, and later visits read only the new packets."
             ]}
         ]
     }
@@ -481,10 +484,87 @@ export function renderCharge(reading, lang) {
 }
 
 const CHARGE_AC_TO_BATTERY = 0.85;
-const INVERTER_BATTERY_TO_AC = 0.88;
 const METER_GAP_MS = 180000;
+const RESERVE_GAP_MS = 15 * 60 * 1000;
 const PLUG_GAP_MS = 10 * 60 * 1000;
 const FULL_HOLD_MS = 2 * 60 * 1000;
+
+function replayLifepo(meters, charges, capacityWh, from, to) {
+    const events = [];
+    meters.forEach(sample => {
+        if (sample.t < from || sample.t > to) return;
+        events.push({ t: sample.t, kind: "meter", sample });
+    });
+    charges.forEach(sample => {
+        if (sample.t < from || sample.t > to) return;
+        events.push({ t: sample.t, kind: "charge", sample });
+    });
+    events.sort((a, b) => a.t - b.t || (a.kind === "charge" ? -1 : 1));
+
+    let remaining = capacityWh;
+    let intoWh = 0;
+    let outWh = 0;
+    let prevMeter = null;
+    let prevCharge = null;
+    let session = null;
+    let lastSession = null;
+    const openSession = (at) => {
+        if (!session) session = { from: at, startWh: remaining, wh: 0 };
+    };
+    const closeSession = (at) => {
+        if (!session) return;
+        session.to = at;
+        lastSession = session;
+        session = null;
+    };
+
+    events.forEach(event => {
+        if (event.kind === "meter") {
+            const sample = event.sample;
+            if (prevMeter) {
+                const span = sample.t - prevMeter.t;
+                const leftOn = prevMeter.mode === "reserve";
+                const rightOn = sample.mode === "reserve";
+                if (span > RESERVE_GAP_MS) {
+                    closeSession(prevMeter.t);
+                    if (rightOn) openSession(sample.t);
+                } else if (span > 0 && (leftOn || rightOn)) {
+                    if (leftOn || rightOn) openSession(leftOn ? prevMeter.t : sample.t);
+                    const average = ((leftOn ? prevMeter.power : 0) + (rightOn ? sample.power : 0)) / 2;
+                    const used = Math.min(remaining, average * (span / 3600000));
+                    remaining -= used;
+                    outWh += used;
+                    if (session) session.wh += used;
+                    if (!rightOn) closeSession(sample.t);
+                } else if (!rightOn) {
+                    closeSession(sample.t);
+                }
+            } else if (sample.mode === "reserve") {
+                openSession(sample.t);
+            }
+            prevMeter = sample;
+            return;
+        }
+        if (prevCharge) {
+            const span = event.t - prevCharge.t;
+            if (span > 0 && span <= PLUG_GAP_MS) {
+                const average = ((prevCharge.charging ? prevCharge.power : 0) + (event.sample.charging ? event.sample.power : 0)) / 2;
+                const added = Math.min(capacityWh - remaining, average * (span / 3600000) * CHARGE_AC_TO_BATTERY);
+                remaining += added;
+                intoWh += added;
+            }
+        }
+        prevCharge = event.sample;
+    });
+
+    const shown = session || lastSession;
+    return {
+        remaining,
+        intoWh,
+        outWh,
+        session: shown ? { ...shown, active: Boolean(session) } : null
+    };
+}
 
 function sampleTimeMs(reading) {
     if (reading?.timestamp && typeof reading.timestamp.toDate === "function") {
@@ -586,7 +666,7 @@ export function estimateLifepoReserve(meterReadings, chargeReadings, capacityKwh
 
     const reserveWatts = (sample) => sample.mode === "reserve" ? sample.power : 0;
     const chargeWatts = (sample) => sample.charging ? sample.power : 0;
-    const reserve7AcWh = integrate(meters, reserveWatts, METER_GAP_MS, null, null);
+    const reserve7AcWh = integrate(meters, reserveWatts, RESERVE_GAP_MS, null, null);
     const windowStart = charges.length ? charges[0].t : null;
     const lastChargeAt = charges.length ? charges[charges.length - 1].t : null;
     const lastMeterAt = meters.length ? meters[meters.length - 1].t : null;
@@ -598,16 +678,16 @@ export function estimateLifepoReserve(meterReadings, chargeReadings, capacityKwh
         windowEnd = Math.max(windowEnd, nowMs - lastMeterAt <= METER_GAP_MS ? nowMs : lastMeterAt);
     }
     const chargeAcWh = windowStart === null ? 0 : integrate(charges, chargeWatts, PLUG_GAP_MS, windowStart, windowEnd);
-    const reserveWindowAcWh = windowStart === null ? 0 : integrate(meters, reserveWatts, METER_GAP_MS, windowStart, windowEnd);
-    const intoBatteryWh = chargeAcWh * CHARGE_AC_TO_BATTERY;
-    const outOfBatteryWh = reserveWindowAcWh / INVERTER_BATTERY_TO_AC;
-    const weekBatteryWh = reserve7AcWh / INVERTER_BATTERY_TO_AC;
+    const reserveWindowAcWh = windowStart === null ? 0 : integrate(meters, reserveWatts, RESERVE_GAP_MS, windowStart, windowEnd);
+    let intoBatteryWh = chargeAcWh * CHARGE_AC_TO_BATTERY;
+    let outOfBatteryWh = reserveWindowAcWh;
+    const weekBatteryWh = reserve7AcWh;
     const countedFrom = fullAt === null ? windowStart : fullAt;
-    const intoAfterWh = fullAt === null ? intoBatteryWh : integrate(charges, chargeWatts, PLUG_GAP_MS, fullAt, windowEnd) * CHARGE_AC_TO_BATTERY;
-    const outAfterWh = fullAt === null ? outOfBatteryWh : integrate(meters, reserveWatts, METER_GAP_MS, fullAt, windowEnd) / INVERTER_BATTERY_TO_AC;
-    const remainingWh = fullAt === null
-        ? null
-        : Math.min(capacityWh, Math.max(0, capacityWh + intoAfterWh - outAfterWh));
+    const replayed = fullAt !== null ? replayLifepo(meters, charges, capacityWh, fullAt, windowEnd) : null;
+    const intoAfterWh = replayed ? replayed.intoWh : intoBatteryWh;
+    const outAfterWh = replayed ? replayed.outWh : outOfBatteryWh;
+    const session = replayed ? replayed.session : null;
+    const remainingWh = replayed ? replayed.remaining : null;
 
     let lowWh = 0;
     let highWh = capacityWh;
@@ -627,7 +707,7 @@ export function estimateLifepoReserve(meterReadings, chargeReadings, capacityKwh
             const hours = (points[index] - points[index - 1]) / 3600000;
             const mid = (points[index] + points[index - 1]) / 2;
             const delta = (wattsInside(charges, mid, PLUG_GAP_MS, chargeWatts) * CHARGE_AC_TO_BATTERY
-                - wattsInside(meters, mid, METER_GAP_MS, reserveWatts) / INVERTER_BATTERY_TO_AC) * hours;
+                - wattsInside(meters, mid, RESERVE_GAP_MS, reserveWatts)) * hours;
             lowWh = Math.min(capacityWh, Math.max(0, lowWh + delta));
             highWh = Math.min(capacityWh, Math.max(0, highWh + delta));
         }
@@ -645,7 +725,8 @@ export function estimateLifepoReserve(meterReadings, chargeReadings, capacityKwh
         weekBatteryWh,
         netWh: (fullAt === null ? intoBatteryWh : intoAfterWh) - (fullAt === null ? outOfBatteryWh : outAfterWh),
         lowWh,
-        highWh
+        highWh,
+        session
     };
 }
 
@@ -777,12 +858,19 @@ export function renderChargeSoc(estimate, lang) {
         spanEl.style.width = `${Math.max(0, Math.min(100, level.pct))}%`;
         valueEl.textContent = level.valueText;
         rangeEl.textContent = `${kwhText(estimate.lowWh)} / ${estimate.capacityKwh.toFixed(1)}`;
+        const sessionText = estimate.session?.active
+            ? fill(t.socSession, {
+                when: `${String(new Date(estimate.session.from).getDate()).padStart(2, "0")}.${String(new Date(estimate.session.from).getMonth() + 1).padStart(2, "0")}, ${String(new Date(estimate.session.from).getHours()).padStart(2, "0")}:${String(new Date(estimate.session.from).getMinutes()).padStart(2, "0")}`,
+                start: kwhText(estimate.session.startWh),
+                used: kwhText(estimate.session.wh)
+            })
+            : "";
         detailEl.textContent = `${fill(t.socFull, { when })} ${fill(t.socAfter, {
             batIn: kwhText(estimate.intoBatteryWh),
             batOut: kwhText(estimate.outOfBatteryWh),
             kwh: kwhText(estimate.lowWh),
             cap: estimate.capacityKwh.toFixed(1)
-        })} ${week} ${t.socFoot}`;
+        })} ${sessionText} ${week} ${t.socFoot}`;
         return;
     }
     const known = highPct - lowPct <= 5;
@@ -1078,10 +1166,18 @@ export function renderReserveRuntime(reading, estimate, currentLang, chargeReadi
         }
     };
 
+    const session = estimate?.session?.active ? estimate.session : null;
+    const sessionWhen = session
+        ? `${String(new Date(session.from).getHours()).padStart(2, "0")}:${String(new Date(session.from).getMinutes()).padStart(2, "0")}`
+        : "";
     const levelNote = level
-        ? t.runtimeLevelNote
+        ? `${t.runtimeLevelNote
             .replace("{kwh}", kwhText(level.remainingWh))
-            .replace("{capacity}", estimate.capacityKwh.toFixed(3))
+            .replace("{capacity}", estimate.capacityKwh.toFixed(3))}${session ? ` ${fill(t.socSession, {
+            when: sessionWhen,
+            start: kwhText(session.startWh),
+            used: kwhText(session.wh)
+        })}` : ""}`
         : t.runtimeWait;
     const shownValue = level ? level.valueText : "--";
     const shownBar = level?.pct ?? 0;

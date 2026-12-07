@@ -1,7 +1,7 @@
 // js/app.js
 import { db } from './config.js';
-import * as UI from './ui.js?v=2.0312.2144';
-import * as Charts from './charts.js?v=2.0312.2144';
+import * as UI from './ui.js?v=2.0712.2255';
+import * as Charts from './charts.js?v=2.0712.2255';
 import { collection, query, orderBy, limit, onSnapshot, where, getDocs, doc, getDoc, setDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // State
@@ -904,7 +904,7 @@ function asMeter(saved) {
 function readBalanceCache() {
     try {
         const parsed = JSON.parse(localStorage.getItem(BALANCE_KEY) || "null");
-        if (!parsed || parsed.v !== 1 || !Number.isFinite(parsed.fullAt)) return null;
+        if (!parsed || parsed.v !== 2 || !Number.isFinite(parsed.fullAt)) return null;
         return parsed;
     } catch (e) {
         return null;
@@ -914,7 +914,7 @@ function readBalanceCache() {
 function writeBalanceCache() {
     if (!Number.isFinite(balance.fullAt)) return;
     localStorage.setItem(BALANCE_KEY, JSON.stringify({
-        v: 1,
+        v: 2,
         capacityKwh: batteryCapacityKwh,
         fullAt: balance.fullAt,
         remainingWh: balance.remainingWh,
@@ -936,7 +936,7 @@ function scheduleLifepoSave() {
     clearTimeout(lifepoSaveTimer);
     lifepoSaveTimer = setTimeout(() => {
         setDoc(doc(db, "esp32_settings", "lifepo_state"), {
-            v: 1,
+            v: 2,
             capacityKwh: batteryCapacityKwh,
             fullAt: balance.fullAt,
             remainingWh: balance.remainingWh,
@@ -1143,7 +1143,7 @@ async function ensureHomeBalance() {
     } catch (err) {
         console.error("LiFePO state read error:", err);
     }
-    const remoteOk = remote && remote.v === 1 && remote.capacityKwh === batteryCapacityKwh && Number.isFinite(remote.fullAt);
+    const remoteOk = remote && remote.v === 2 && remote.capacityKwh === batteryCapacityKwh && Number.isFinite(remote.fullAt);
     const localOk = local && local.capacityKwh === batteryCapacityKwh;
     const remoteFresh = !localOk || (remote?.savedAt || 0) >= (local?.savedAt || 0);
     if (remoteOk && remoteFresh) {
