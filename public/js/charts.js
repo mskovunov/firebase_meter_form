@@ -1,5 +1,5 @@
 // js/charts.js
-import { classifySupply, displayedPower, filterMeterSeries } from './ui.js?v=2.0712.2255';
+import { classifySupply, displayedPower, filterMeterSeries } from './ui.js?v=2.1412.1510';
 
 try {
     if (typeof ChartDataLabels !== 'undefined') {

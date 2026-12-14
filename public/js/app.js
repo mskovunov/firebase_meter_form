@@ -1,7 +1,7 @@
 // js/app.js
 import { db } from './config.js';
-import * as UI from './ui.js?v=2.0712.2255';
-import * as Charts from './charts.js?v=2.0712.2255';
+import * as UI from './ui.js?v=2.1412.1510';
+import * as Charts from './charts.js?v=2.1412.1510';
 import { collection, query, orderBy, limit, onSnapshot, where, getDocs, doc, getDoc, setDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // State
@@ -1100,6 +1100,63 @@ function meterBalanceQuery(startUnix, relaxed) {
     return query(collection(db, "meter_readings"), ...parts);
 }
 
+function applyWeekEstimate(plugs, meters) {
+    const estimate = (plugs.length || meters.length)
+        ? UI.estimateLifepoReserve(meters, plugs, batteryCapacityKwh)
+        : null;
+    latestReserveEstimate = estimate;
+    if (!estimate?.ready) {
+        paintBalanceEstimate();
+        return false;
+    }
+    if (Number.isFinite(estimate.fullAt)) {
+        balance.fullAt = estimate.fullAt;
+        balance.remainingWh = estimate.lowWh;
+        balance.intoWh = estimate.intoBatteryWh;
+        balance.outWh = estimate.outOfBatteryWh;
+        balance.weekWh = estimate.weekBatteryWh;
+        balance.plugAfter = 0;
+        balance.meterAfter = 0;
+        balance.lastPlug = null;
+        balance.lastMeter = null;
+        rememberTail(plugs, meters);
+        writeBalanceCache();
+        scheduleLifepoSave();
+    }
+    paintBalanceEstimate();
+    return true;
+}
+
+async function fetchWeekBalanceSeries() {
+    const since = sevenDaysStart();
+    const plugsSnap = await getDocs(query(
+        collection(db, "lifepo_charge"),
+        where("timestamp", ">=", since),
+        orderBy("timestamp", "asc")
+    ));
+    const metersSnap = await getDocs(meterBalanceQuery(Math.floor(since.getTime() / 1000) - 1, true));
+    return {
+        plugs: plugsSnap.docs.map(item => item.data()),
+        meters: metersSnap.docs.map(item => item.data())
+    };
+}
+
+async function refreshBalanceFromWeek() {
+    if (weekBalanceStarted) return;
+    try {
+        const { plugs, meters } = await fetchWeekBalanceSeries();
+        if (!applyWeekEstimate(plugs, meters)) return;
+        balance.meterRelaxed = true;
+        const sinceMs = sevenDaysStart().getTime();
+        watchBalance(
+            new Date(balance.plugAfter || sinceMs),
+            Math.floor((balance.meterAfter || sinceMs) / 1000)
+        );
+    } catch (err) {
+        console.error("Home LiFePO refresh error:", err);
+    }
+}
+
 function watchBalance(plugStart, meterStartUnix) {
     stopHomeBalance();
     const plugs = onSnapshot(query(
@@ -1149,13 +1206,13 @@ async function ensureHomeBalance() {
     if (remoteOk && remoteFresh) {
         applyBalanceRecord(remote);
         writeBalanceCache();
-        watchBalance(new Date(balance.plugAfter), Math.floor(balance.meterAfter / 1000));
+        refreshBalanceFromWeek();
         return;
     }
     if (localOk) {
         paintCachedBalance();
         scheduleLifepoSave();
-        watchBalance(new Date(balance.plugAfter || local.fullAt), Math.floor((balance.meterAfter || local.fullAt) / 1000));
+        refreshBalanceFromWeek();
         return;
     }
     const buildingAge = remote?.updated_at?.toDate ? Date.now() - remote.updated_at.toDate().getTime() : Infinity;
@@ -1169,28 +1226,22 @@ async function ensureHomeBalance() {
 }
 
 async function primeHomeBalance() {
-    const since = sevenDaysStart();
     try {
-        const plugs = await getDocs(query(
-            collection(db, "lifepo_charge"),
-            where("timestamp", ">=", since),
-            orderBy("timestamp", "asc")
-        ));
-        let meters;
-        try {
-            meters = await getDocs(meterBalanceQuery(Math.floor(since.getTime() / 1000) - 1, false));
-        } catch (e) {
-            balance.meterRelaxed = true;
-            meters = await getDocs(meterBalanceQuery(Math.floor(since.getTime() / 1000) - 1, true));
-        }
         if (weekBalanceStarted) return;
         balance.fullAt = null;
         balance.plugAfter = 0;
         balance.meterAfter = 0;
         balance.lastPlug = null;
         balance.lastMeter = null;
-        absorbBalance(plugs.docs.map(item => item.data()), meters.docs.map(item => item.data()));
-        watchBalance(new Date(balance.plugAfter || since.getTime()), Math.floor((balance.meterAfter || since.getTime()) / 1000));
+        const { plugs, meters } = await fetchWeekBalanceSeries();
+        if (weekBalanceStarted) return;
+        if (!applyWeekEstimate(plugs, meters)) return;
+        balance.meterRelaxed = true;
+        const sinceMs = sevenDaysStart().getTime();
+        watchBalance(
+            new Date(balance.plugAfter || sinceMs),
+            Math.floor((balance.meterAfter || sinceMs) / 1000)
+        );
     } catch (e) {
         console.error("Charge balance load error:", e);
     }
@@ -1201,26 +1252,8 @@ let weekBalanceStarted = false;
 
 function paintChargeBalance() {
     if (!weekHistoryReady && !balance.started) return;
-    if (weekHistoryReady) {
-        latestReserveEstimate = (chargeHistory.length || socMeterDocs.length)
-            ? UI.estimateLifepoReserve(socMeterDocs, chargeHistory, batteryCapacityKwh)
-            : null;
-        if (latestReserveEstimate?.fullAt) {
-            balance.fullAt = latestReserveEstimate.fullAt;
-            balance.remainingWh = latestReserveEstimate.lowWh;
-            balance.intoWh = latestReserveEstimate.intoBatteryWh;
-            balance.outWh = latestReserveEstimate.outOfBatteryWh;
-            balance.weekWh = latestReserveEstimate.weekBatteryWh;
-            balance.plugAfter = 0;
-            balance.meterAfter = 0;
-            balance.lastPlug = null;
-            balance.lastMeter = null;
-            rememberTail(chargeHistory, socMeterDocs);
-            writeBalanceCache();
-            scheduleLifepoSave();
-        }
-    }
-    paintBalanceEstimate();
+    if (weekHistoryReady) applyWeekEstimate(chargeHistory, socMeterDocs);
+    else paintBalanceEstimate();
 }
 
 function startChargeBalance() {
@@ -1241,6 +1274,7 @@ function startChargeBalance() {
         weekHistoryReady = socMeterDocs.length > 0 || chargeHistory.length > 0;
         paintChargeBalance();
     }, (err) => console.error("Charge balance listener error:", err));
+    balance.meterRelaxed = true;
     const listenMeters = (relaxed) => onSnapshot(meterBalanceQuery(Math.floor(since.getTime() / 1000) - 1, relaxed), (snapshot) => {
         socMeterDocs = snapshot.docs.map(item => item.data());
         weekHistoryReady = true;

@@ -63,6 +63,9 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.1412.1510", notes: [
+                "Главная снова пересчитывает запас LiFePO4 за неделю при открытии. Не нужно заходить в раздел зарядки, чтобы процент совпал."
+            ]},
             { version: "2.0712.2255", notes: [
                 "Запас LiFePO4 на резерве считается от уровня в момент перехода. Из него вычитаются ватт-часы счётчика за этот резерв, включая паузы до 15 минут."
             ]},
@@ -74,9 +77,6 @@ export const translations = {
             ]},
             { version: "2.2411.2149", notes: [
                 "Последнее включение света — это переход в «Свет есть». Возврат напряжения на инверторе, пока дом на резерве, включением не считается."
-            ]},
-            { version: "2.2311.1524", notes: [
-                "При резерве, если розетка щитка видит сеть, под статусом зелёная плашка «Городская сеть есть. Дом ещё от АКБ»."
             ]}
         ]
     },
@@ -142,6 +142,9 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.1412.1510", notes: [
+                "Головна знову перераховує запас LiFePO4 за тиждень при відкритті. Не треба заходити в розділ зарядки, щоб відсоток збігся."
+            ]},
             { version: "2.0712.2255", notes: [
                 "Запас LiFePO4 на резерві рахується від рівня в момент переходу. З нього віднімаються ват-години лічильника за цей резерв, включно з паузами до 15 хвилин."
             ]},
@@ -153,9 +156,6 @@ export const translations = {
             ]},
             { version: "2.2411.2149", notes: [
                 "Останнє увімкнення світла — це перехід у «Світло є». Повернення напруги на інверторі, поки дім на резерві, увімкненням не вважається."
-            ]},
-            { version: "2.2311.1524", notes: [
-                "При резерві, якщо розетка щитка бачить мережу, під статусом зелена плашка «Міська мережа є. Дім ще від АКБ»."
             ]}
         ]
     },
@@ -221,6 +221,9 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.1412.1510", notes: [
+                "Home recomputes the LiFePO4 reserve from the week on open. You no longer need to open the charge page for the percent to match."
+            ]},
             { version: "2.0712.2255", notes: [
                 "The LiFePO4 reserve on backup starts from the level at the switch. Meter watt-hours for that stretch are subtracted, including gaps up to 15 minutes."
             ]},
@@ -232,9 +235,6 @@ export const translations = {
             ]},
             { version: "2.2411.2149", notes: [
                 "The last light-on time is the change to grid power. Inverter voltage returning while the house is still on backup does not count as light on."
-            ]},
-            { version: "2.2311.1524", notes: [
-                "While the house is on backup, a green badge says the city grid is up when the panel plug still sees line voltage."
             ]}
         ]
     }
@@ -1159,7 +1159,7 @@ export function renderReserveRuntime(reading, estimate, currentLang, chargeReadi
             if (onReserve && level?.remainingWh != null && Number.isFinite(power) && power > 0) {
                 leftEl.textContent = t.runtimeLeft.replace("{time}", formatRuntime(level.remainingWh / power));
                 leftEl.classList.remove("hidden");
-            } else {
+    } else {
                 leftEl.textContent = "";
                 leftEl.classList.add("hidden");
             }
