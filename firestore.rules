@@ -9,11 +9,11 @@ service cloud.firestore {
     }
     match /esp32_data/{id} {
       allow read: if true;
+      // Пишет Google Apps Script (firmware/GAS.js) по REST без входа,
+      // поэтому isDevice() здесь пока нет. Значения device — ровно те, что шлёт прошивка.
       allow create: if request.resource.data.keys().hasOnly(['value', 'device', 'battery', 'voltage', 'timestamp'])
-        && request.resource.data.value is number
-        && request.resource.data.device is string
-        && request.resource.data.device.size() > 0
-        && request.resource.data.device.size() < 40
+        && request.resource.data.device in ['SystemStart', 'PowerRestored', 'PowerLost', 'RoutineCheck']
+        && request.resource.data.value in [0, 1]
         && request.resource.data.battery is number
         && request.resource.data.voltage is number
         && request.resource.data.timestamp is timestamp;

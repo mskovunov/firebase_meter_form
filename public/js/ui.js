@@ -63,6 +63,9 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.1712.2310", notes: [
+                "Журнал событий и системные логи показывают данные как текст. Запись в базе больше не может подменить разметку страницы."
+            ]},
             { version: "2.1412.1510", notes: [
                 "Главная снова пересчитывает запас LiFePO4 за неделю при открытии. Не нужно заходить в раздел зарядки, чтобы процент совпал."
             ]},
@@ -142,6 +145,9 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.1712.2310", notes: [
+                "Журнал подій і системні логи показують дані як текст. Запис у базі більше не може підмінити розмітку сторінки."
+            ]},
             { version: "2.1412.1510", notes: [
                 "Головна знову перераховує запас LiFePO4 за тиждень при відкритті. Не треба заходити в розділ зарядки, щоб відсоток збігся."
             ]},
@@ -221,6 +227,9 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.1712.2310", notes: [
+                "The event history and system logs show their data as text. A database entry can no longer change the page markup."
+            ]},
             { version: "2.1412.1510", notes: [
                 "Home recomputes the LiFePO4 reserve from the week on open. You no longer need to open the charge page for the percent to match."
             ]},
@@ -1255,6 +1264,17 @@ export function renderBoardLink(meterReading, eventReading, currentLang) {
     glyph.className = `fas ${name}`;
 }
 
+// Экранирует значение из базы перед вставкой в HTML-шаблон.
+// Всё, что приходит из Firestore, может быть записано не только платой.
+function esc(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 export function renderHome(docs, currentLang) {
     const t = translations[currentLang];
     const latest = docs[0]; 
@@ -1293,20 +1313,20 @@ export function renderHome(docs, currentLang) {
         else if (evt === "PowerLost") borderClass = 'border-red-500'; 
         else if (evt === "RoutineCheck") borderClass = 'border-blue-300';
         
-        const volStr = data.voltage !== undefined ? ` | <span class="text-gray-600 dark:text-gray-300 font-bold">${data.voltage}V</span>` : '';
+        const volStr = data.voltage !== undefined ? ` | <span class="text-gray-600 dark:text-gray-300 font-bold">${esc(data.voltage)}V</span>` : '';
 
         listHTML += `
         <li class="flex items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg text-sm border-l-4 ${borderClass} transition hover:bg-gray-100 dark:hover:bg-gray-700">
             <div class="flex-grow">
-                <div class="font-medium text-gray-700 dark:text-gray-200">${evt}</div>
+                <div class="font-medium text-gray-700 dark:text-gray-200">${esc(evt)}</div>
                 <div class="text-xs text-gray-400">
-                    Bat: ${data.battery}%${volStr} | Val: ${data.value}
+                    Bat: ${esc(data.battery)}%${volStr} | Val: ${esc(data.value)}
                 </div>
             </div>
             <div class="flex flex-col items-end flex-shrink-0">
-                <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1 tracking-wider">${dateStr}</span>
+                <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1 tracking-wider">${esc(dateStr)}</span>
                 <span class="text-gray-500 dark:text-gray-400 text-xs font-mono bg-gray-200 dark:bg-gray-900 px-2 py-1 rounded whitespace-nowrap">
-                ${timeStr}
+                ${esc(timeStr)}
             </span>
             </div>
         </li>`;
@@ -1379,23 +1399,23 @@ export function renderSystemLogs(docs) {
 
         const msg = doc.message || doc.event || doc.text || JSON.stringify(doc);
         const reason = doc.reason ? doc.reason.trim() : "";
-        const subText = reason ? `<span class="font-semibold text-gray-500 dark:text-gray-400">${t.lblReason}</span> ${reason}` : "Системне повідомлення";
+        const subText = reason ? `<span class="font-semibold text-gray-500 dark:text-gray-400">${t.lblReason}</span> ${esc(reason)}` : "Системне повідомлення";
 
         html += `
         <li class="flex items-center p-3 bg-gray-50 dark:bg-gray-800 rounded-lg text-sm border-l-4 ${borderClass} transition hover:bg-gray-100 dark:hover:bg-gray-700">
             <div class="flex-grow pr-2">
                 <div class="font-bold ${textLevelClass}">
-                    ${level} <span class="font-medium text-gray-700 dark:text-gray-200">| ${msg}</span>
+                    ${esc(level)} <span class="font-medium text-gray-700 dark:text-gray-200">| ${esc(msg)}</span>
                 </div>
                 <div class="text-xs text-gray-400 mt-0.5">
                     ${subText}
                 </div>
             </div>
-            
+
             <div class="flex flex-col items-end flex-shrink-0">
-                <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1 tracking-wider">${dateStr}</span>
+                <span class="text-[10px] font-bold text-gray-400 dark:text-gray-500 mb-1 tracking-wider">${esc(dateStr)}</span>
                 <span class="text-gray-500 dark:text-gray-400 text-xs font-mono bg-gray-200 dark:bg-gray-900 px-2 py-1 rounded whitespace-nowrap">
-                    ${timeStr}
+                    ${esc(timeStr)}
                 </span>
             </div>
         </li>`;
