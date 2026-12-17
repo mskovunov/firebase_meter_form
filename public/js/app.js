@@ -1,7 +1,7 @@
 // js/app.js
 import { db } from './config.js';
-import * as UI from './ui.js?v=2.1712.2310';
-import * as Charts from './charts.js?v=2.1712.2310';
+import * as UI from './ui.js?v=2.1712.2331';
+import * as Charts from './charts.js?v=2.1712.2331';
 import { collection, query, orderBy, limit, onSnapshot, where, getDocs, doc, getDoc, setDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // State
@@ -844,10 +844,13 @@ function paintReserveCard() {
 }
 
 const BALANCE_KEY = "lifepo-balance-v1";
+// Полный пересчёт недели не чаще раза в 6 часов, между пересчётами читается только новое.
+const WEEK_REFRESH_MS = 6 * 60 * 60 * 1000;
 const balance = {
     started: false,
     capacityKwh: null,
     fullAt: null,
+    weekAt: null,
     remainingWh: null,
     intoWh: 0,
     outWh: 0,
@@ -925,6 +928,7 @@ function writeBalanceCache() {
         meterAfter: balance.meterAfter,
         lastPlug: balance.lastPlug,
         lastMeter: balance.lastMeter,
+        weekAt: balance.weekAt,
         savedAt: Date.now()
     }));
 }
@@ -947,6 +951,7 @@ function scheduleLifepoSave() {
             meterAfter: balance.meterAfter || balance.fullAt,
             lastPlug: balance.lastPlug,
             lastMeter: balance.lastMeter,
+            weekAt: Number.isFinite(balance.weekAt) ? balance.weekAt : null,
             building: false,
             savedAt: Date.now(),
             updated_at: new Date()
@@ -964,6 +969,7 @@ function applyBalanceRecord(record) {
     balance.meterAfter = record.meterAfter || record.fullAt;
     balance.lastPlug = record.lastPlug || null;
     balance.lastMeter = record.lastMeter || null;
+    balance.weekAt = Number.isFinite(record.weekAt) ? record.weekAt : null;
     latestReserveEstimate = {
         ready: true,
         capacityKwh: record.capacityKwh,
@@ -1000,6 +1006,7 @@ function paintCachedBalance() {
     balance.meterAfter = cache.meterAfter || cache.fullAt;
     balance.lastPlug = cache.lastPlug || null;
     balance.lastMeter = cache.lastMeter || null;
+    balance.weekAt = Number.isFinite(cache.weekAt) ? cache.weekAt : null;
     latestReserveEstimate = {
         ready: true,
         capacityKwh: cache.capacityKwh,
@@ -1111,6 +1118,7 @@ function applyWeekEstimate(plugs, meters) {
     }
     if (Number.isFinite(estimate.fullAt)) {
         balance.fullAt = estimate.fullAt;
+        balance.weekAt = Date.now();
         balance.remainingWh = estimate.lowWh;
         balance.intoWh = estimate.intoBatteryWh;
         balance.outWh = estimate.outOfBatteryWh;
@@ -1139,6 +1147,19 @@ async function fetchWeekBalanceSeries() {
         plugs: plugsSnap.docs.map(item => item.data()),
         meters: metersSnap.docs.map(item => item.data())
     };
+}
+
+function weekIsFresh(record) {
+    return Number.isFinite(record?.weekAt) && Date.now() - record.weekAt < WEEK_REFRESH_MS;
+}
+
+// Неделя недавно пересчитана: дочитываем только записи после последнего сохранения.
+function followBalanceTail() {
+    balance.meterRelaxed = true;
+    watchBalance(
+        new Date(balance.plugAfter || balance.fullAt),
+        Math.floor((balance.meterAfter || balance.fullAt) / 1000)
+    );
 }
 
 async function refreshBalanceFromWeek() {
@@ -1206,13 +1227,15 @@ async function ensureHomeBalance() {
     if (remoteOk && remoteFresh) {
         applyBalanceRecord(remote);
         writeBalanceCache();
-        refreshBalanceFromWeek();
+        if (weekIsFresh(remote)) followBalanceTail();
+        else refreshBalanceFromWeek();
         return;
     }
     if (localOk) {
         paintCachedBalance();
         scheduleLifepoSave();
-        refreshBalanceFromWeek();
+        if (weekIsFresh(local)) followBalanceTail();
+        else refreshBalanceFromWeek();
         return;
     }
     const buildingAge = remote?.updated_at?.toDate ? Date.now() - remote.updated_at.toDate().getTime() : Infinity;

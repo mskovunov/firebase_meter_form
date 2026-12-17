@@ -63,6 +63,9 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.1712.2331", notes: [
+                "Главная открывается быстрее и читает меньше данных. Запас LiFePO4 за неделю пересчитывается полностью не чаще раза в 6 часов, между пересчётами дочитываются только новые показания."
+            ]},
             { version: "2.1712.2310", notes: [
                 "Журнал событий и системные логи показывают данные как текст. Запись в базе больше не может подменить разметку страницы."
             ]},
@@ -145,6 +148,9 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.1712.2331", notes: [
+                "Головна відкривається швидше і читає менше даних. Запас LiFePO4 за тиждень перераховується повністю не частіше ніж раз на 6 годин, між перерахунками дочитуються лише нові покази."
+            ]},
             { version: "2.1712.2310", notes: [
                 "Журнал подій і системні логи показують дані як текст. Запис у базі більше не може підмінити розмітку сторінки."
             ]},
@@ -227,6 +233,9 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.1712.2331", notes: [
+                "Home opens faster and reads less data. The weekly LiFePO4 reserve is fully recomputed at most once every 6 hours; in between only new readings are read."
+            ]},
             { version: "2.1712.2310", notes: [
                 "The event history and system logs show their data as text. A database entry can no longer change the page markup."
             ]},
