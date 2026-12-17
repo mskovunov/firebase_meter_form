@@ -63,6 +63,10 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.1712.2345", notes: [
+                "Повторный заход в графики показывает готовый график сразу, без мигания «Нет данных» и без повторного чтения недели событий.",
+                "Браузер больше не держит старую главную страницу до часа после обновления сайта."
+            ]},
             { version: "2.1712.2337", notes: [
                 "Графики берут показания счётчика за неделю у того же запроса, что и оценка запаса LiFePO4. Повторный заход в графики больше не перечитывает их заново."
             ]},
@@ -151,6 +155,10 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.1712.2345", notes: [
+                "Повторний захід у графіки одразу показує готовий графік, без миготіння «Немає даних» і без повторного читання тижня подій.",
+                "Браузер більше не тримає стару головну сторінку до години після оновлення сайту."
+            ]},
             { version: "2.1712.2337", notes: [
                 "Графіки беруть покази лічильника за тиждень з того самого запиту, що й оцінка запасу LiFePO4. Повторний захід у графіки більше не перечитує їх заново."
             ]},
@@ -239,6 +247,10 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.1712.2345", notes: [
+                "Opening the charts again shows the finished chart at once, without a flash of \"No data\" and without rereading the week of events.",
+                "The browser no longer keeps the old home page for up to an hour after a site update."
+            ]},
             { version: "2.1712.2337", notes: [
                 "Charts take the week of meter readings from the same query as the LiFePO4 reserve estimate. Opening the charts again no longer rereads them."
             ]},

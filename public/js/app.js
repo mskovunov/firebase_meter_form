@@ -1,7 +1,7 @@
 // js/app.js
 import { db } from './config.js';
-import * as UI from './ui.js?v=2.1712.2337';
-import * as Charts from './charts.js?v=2.1712.2337';
+import * as UI from './ui.js?v=2.1712.2345';
+import * as Charts from './charts.js?v=2.1712.2345';
 import { collection, query, orderBy, limit, onSnapshot, where, getDocs, doc, getDoc, setDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // State
@@ -124,11 +124,11 @@ function handleViewChange(viewName) {
         loadSettingsFromDB();
     }
 
+    // Слушатель графиков после первого захода не снимаем: повторный заход
+    // не перечитывает неделю esp32_data и не мигает неполным графиком.
     if (viewName === 'graphs') {
         startChargeBalance();
         startGraphsListener();
-    } else {
-        stopGraphsListener();
     }
 }
 
@@ -770,16 +770,11 @@ function refreshGraphs() {
     Charts.updateChartConfig(UI.translations[currentLang]);
     if (docs.length) Charts.updateMainChart(docs);
     Charts.updateLifepoChart(UI.lifepoDailyCharge(chargeHistory));
-    if (meterDocs.length) Charts.updateStatsChart(meterDocs, UI.translations, currentLang, graphDocs);
+    // Без недели событий esp32_data отключения света не отличить от пропусков связи:
+    // ждём оба набора, иначе график на время загрузки покажет ложное «Немає даних».
+    if (meterDocs.length && graphDocs.length) Charts.updateStatsChart(meterDocs, UI.translations, currentLang, graphDocs);
     const info = document.getElementById('t-data-info');
     if (info) info.innerText = UI.translations[currentLang].dataInfo;
-}
-
-function stopGraphsListener() {
-    if (graphsUnsubscribe) {
-        graphsUnsubscribe();
-        graphsUnsubscribe = null;
-    }
 }
 
 function startGraphsListener() {
@@ -796,6 +791,9 @@ function startGraphsListener() {
         orderBy("timestamp", "asc")
     );
     graphsUnsubscribe = onSnapshot(qGraphs, (snapshot) => {
+        // Первый снимок из кэша содержит только последние события главной,
+        // по нему график наличия света рисует ложное «Немає даних».
+        if (snapshot.metadata.fromCache) return;
         graphDocs = snapshot.docs.map(item => item.data());
         refreshGraphs();
     }, (err) => {
