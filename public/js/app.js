@@ -1,7 +1,7 @@
 // js/app.js
 import { db } from './config.js';
-import * as UI from './ui.js?v=2.1712.2331';
-import * as Charts from './charts.js?v=2.1712.2331';
+import * as UI from './ui.js?v=2.1712.2337';
+import * as Charts from './charts.js?v=2.1712.2337';
 import { collection, query, orderBy, limit, onSnapshot, where, getDocs, doc, getDoc, setDoc, startAfter } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // State
@@ -18,7 +18,6 @@ let logsUnsubscribe = null; // НОВА ЗМІННА  для відписки в
 let graphDocs = [];
 let graphsUnsubscribe = null;
 let meterDocs = [];
-let meterUnsubscribe = null;
 let latestSupplyReading = null;
 let supplyEdgeReadings = [];
 let supplyEdgeHistory = [];
@@ -34,6 +33,7 @@ let latestChargeReading = null;
 let chargeUnsubscribe = null;
 let chargeHistory = [];
 let socMeterDocs = [];
+let socMeterLive = false; // последний снимок socMeterDocs пришёл с сервера, а не из кэша
 let chargeBalanceStarted = false;
 let latestReserveEstimate = null;
 
@@ -780,10 +780,6 @@ function stopGraphsListener() {
         graphsUnsubscribe();
         graphsUnsubscribe = null;
     }
-    if (meterUnsubscribe) {
-        meterUnsubscribe();
-        meterUnsubscribe = null;
-    }
 }
 
 function startGraphsListener() {
@@ -807,17 +803,12 @@ function startGraphsListener() {
         if (info) info.innerText = UI.translations[currentLang].error;
     });
 
-    const startUnix = Math.floor(sevenDaysStart().getTime() / 1000);
-    const qMeter = query(
-        collection(db, "meter_readings"),
-        where("timestamp_unix", ">=", startUnix),
-        orderBy("timestamp_unix", "asc")
-    );
-    meterUnsubscribe = onSnapshot(qMeter, (snapshot) => {
-        if (snapshot.metadata.fromCache) return;
-        meterDocs = snapshot.docs.map(item => item.data());
+    // Показания счётчика за неделю берём у слушателя баланса (startChargeBalance),
+    // чтобы не читать те же документы вторым запросом.
+    if (socMeterLive) {
+        meterDocs = socMeterDocs;
         refreshGraphs();
-    }, (err) => console.error("Meter stats listener error:", err));
+    }
 }
 
 function paintBoardLink() {
@@ -1300,8 +1291,13 @@ function startChargeBalance() {
     balance.meterRelaxed = true;
     const listenMeters = (relaxed) => onSnapshot(meterBalanceQuery(Math.floor(since.getTime() / 1000) - 1, relaxed), (snapshot) => {
         socMeterDocs = snapshot.docs.map(item => item.data());
+        socMeterLive = !snapshot.metadata.fromCache;
         weekHistoryReady = true;
         paintChargeBalance();
+        if (graphsUnsubscribe && socMeterLive) {
+            meterDocs = socMeterDocs;
+            refreshGraphs();
+        }
     }, (err) => {
         if (!relaxed) listenMeters(true);
         else console.error("Charge meter listener error:", err);

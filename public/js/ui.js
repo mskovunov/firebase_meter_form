@@ -63,6 +63,9 @@ export const translations = {
             "Показания уходят в Firebase, пока плата на связи. Значок в шапке зелёный, если свежий пакет пришёл за последние 3 минуты."
         ],
         aboutReleases: [
+            { version: "2.1712.2337", notes: [
+                "Графики берут показания счётчика за неделю у того же запроса, что и оценка запаса LiFePO4. Повторный заход в графики больше не перечитывает их заново."
+            ]},
             { version: "2.1712.2331", notes: [
                 "Главная открывается быстрее и читает меньше данных. Запас LiFePO4 за неделю пересчитывается полностью не чаще раза в 6 часов, между пересчётами дочитываются только новые показания."
             ]},
@@ -148,6 +151,9 @@ export const translations = {
             "Покази йдуть у Firebase, поки плата на зв'язку. Значок у шапці зелений, якщо свіжий пакет прийшов за останні 3 хвилини."
         ],
         aboutReleases: [
+            { version: "2.1712.2337", notes: [
+                "Графіки беруть покази лічильника за тиждень з того самого запиту, що й оцінка запасу LiFePO4. Повторний захід у графіки більше не перечитує їх заново."
+            ]},
             { version: "2.1712.2331", notes: [
                 "Головна відкривається швидше і читає менше даних. Запас LiFePO4 за тиждень перераховується повністю не частіше ніж раз на 6 годин, між перерахунками дочитуються лише нові покази."
             ]},
@@ -233,6 +239,9 @@ export const translations = {
             "Readings go to Firebase while the board is online. The header icon is green when a fresh packet arrived within the last 3 minutes."
         ],
         aboutReleases: [
+            { version: "2.1712.2337", notes: [
+                "Charts take the week of meter readings from the same query as the LiFePO4 reserve estimate. Opening the charts again no longer rereads them."
+            ]},
             { version: "2.1712.2331", notes: [
                 "Home opens faster and reads less data. The weekly LiFePO4 reserve is fully recomputed at most once every 6 hours; in between only new readings are read."
             ]},
